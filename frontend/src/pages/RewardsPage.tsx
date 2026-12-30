@@ -99,8 +99,8 @@ export function RewardsPage({ refreshVersion, onDataChanged }: RewardsPageProps)
       const redemption = await api.redeemReward(reward.id, activeHousehold.id);
       setLastVoucher(redemption);
       onDataChanged();
-      await loadData();
     } catch (err) {
+      if (err instanceof ApiError && err.status === 409) await loadData();
       setError(
         err instanceof ApiError ? err.message : 'Unable to complete reward redemption.'
       );
@@ -252,7 +252,7 @@ export function RewardsPage({ refreshVersion, onDataChanged }: RewardsPageProps)
                 </div>
                 <button
                   type="button"
-                  disabled={!canAfford || outOfStock || redeemingId === reward.id}
+                  disabled={!canAfford || outOfStock || redeemingId !== null}
                   onClick={() => void handleRedeem(reward)}
                   className={`w-full rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                     canAfford && !outOfStock

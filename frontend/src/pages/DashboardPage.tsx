@@ -27,7 +27,11 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
   const [error, setError] = useState<string | null>(null);
 
   const [trendMode, setTrendMode] = useState<'weight' | 'points'>('weight');
-  const [activeMaterial, setActiveMaterial] = useState<MaterialCode | null>(null);
+  const [hoverMaterial, setHoverMaterial] = useState<MaterialCode | null>(null);
+  const [pinned, setPinned] = useState<MaterialCode | null>(null);
+
+  const activeMaterial = hoverMaterial ?? pinned;
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -40,7 +44,7 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
         setRecentEvents(events.slice(0, 6));
       })
       .catch(() => {
-        if (active) setError('Could not load dashboard metrics. Is the backend running?');
+        if (active) setError('Could not load community data.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -48,7 +52,7 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
     return () => {
       active = false;
     };
-  }, [refreshVersion]);
+  }, [refreshVersion, retry]);
 
   const donutSegments = useMemo(() => {
     if (!report || report.materialBreakdown.length === 0) return [];
@@ -92,7 +96,7 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
     return (
       <div className="space-y-6">
         <div className="h-32 animate-pulse rounded-2xl bg-slate-200/70" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="community-stats grid grid-cols-2 gap-3 xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />
           ))}
@@ -105,6 +109,7 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-700">
         {error ?? 'Failed to load community report.'}
+        <button className="ml-3 font-bold underline" onClick={() => setRetry(value => value + 1)}>Retry</button>
       </div>
     );
   }
@@ -112,13 +117,13 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
   const goalPct = Math.min(100, Number(report.monthlyGoalProgressPercent));
 
   return (
-    <div className="space-y-6">
+    <div className="overview space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Community Overview</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Community overview</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Track neighborhood recycling progress, EcoPoints earned, and environmental impact.
+            Recycling, rewards and progress across your districts.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -147,44 +152,40 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
         </div>
       </div>
 
-      {/* Monthly Community Goal Banner */}
-      <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 p-6 text-white shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Monthly recycling goal Banner */}
+      <div className="goal-panel">
+        <div className="goal-copy">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
               <Target className="h-3.5 w-3.5" />
-              Monthly Community Goal
+              Monthly recycling goal
             </div>
             <h2 className="text-xl font-bold">
-              {Number(report.currentMonthWeightKg).toFixed(1)} kg recycled this month
+              {Number(report.currentMonthWeightKg).toFixed(1)} <span>kg recycled</span>
             </h2>
             <p className="text-sm text-emerald-100">
               {goalPct >= 100
-                ? 'Community target reached — keep pushing for a new record!'
+                ? 'Goal reached! Every extra kilo counts.'
                 : `${(Number(report.monthlyGoalKg) - Number(report.currentMonthWeightKg)).toFixed(1)} kg remaining to reach our ${Number(report.monthlyGoalKg).toFixed(0)} kg target.`}
             </p>
           </div>
-          <div className="min-w-[260px] lg:w-80">
+          <div className="goal-progress">
             <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
               <span>Progress</span>
               <span className="tabular-nums">{goalPct.toFixed(1)}%</span>
             </div>
-            <div className="h-3 overflow-hidden rounded-full bg-white/25">
+            <div className="h-2 overflow-hidden rounded-full bg-white/70" role="progressbar" aria-label="Goal progress" aria-valuenow={goalPct}>
               <div
-                className="h-full rounded-full bg-white transition-all duration-500"
+                className="h-full rounded-full bg-emerald-800 transition-all duration-500"
                 style={{ width: `${goalPct}%` }}
               />
-            </div>
-            <div className="mt-1.5 flex justify-between text-[11px] text-emerald-100 tabular-nums">
-              <span>0 kg</span>
-              <span>Goal: {Number(report.monthlyGoalKg).toFixed(0)} kg</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="community-stats grid grid-cols-2 gap-3 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -261,12 +262,13 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">6-Month Community Trend</h2>
+              <h2 className="text-base font-bold text-slate-900">Six-month trend</h2>
               <p className="text-xs text-slate-500">Monthly recycling output across all districts</p>
             </div>
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
+                aria-pressed={trendMode === 'weight'}
                 onClick={() => setTrendMode('weight')}
                 className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   trendMode === 'weight'
@@ -278,6 +280,7 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
               </button>
               <button
                 type="button"
+                aria-pressed={trendMode === 'points'}
                 onClick={() => setTrendMode('points')}
                 className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   trendMode === 'points'
@@ -290,13 +293,13 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
             </div>
           </div>
 
-          <div className="mt-6 flex h-56 items-end gap-3 sm:gap-5">
+          <div className="trend mt-6 flex h-56 items-end gap-2 sm:gap-4">
             {report.monthlyTrend.map((point) => {
               const value =
                 trendMode === 'weight' ? Number(point.totalWeightKg) : Number(point.totalPoints);
-              const heightPct = Math.max(value > 0 ? 8 : 2, (value / maxTrendValue) * 100);
+              const heightPct = (value / maxTrendValue) * 100;
               return (
-                <div key={point.month} className="group flex flex-1 flex-col items-center gap-2">
+                <div key={point.month} className="group flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
                   <div className="text-[11px] font-semibold text-slate-600 tabular-nums">
                     {trendMode === 'weight'
                       ? `${value.toFixed(0)} kg`
@@ -328,15 +331,15 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
 
         {/* Material Breakdown Donut */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
-          <h2 className="text-base font-bold text-slate-900">Material Breakdown</h2>
-          <p className="text-xs text-slate-500">Hover or click a segment to inspect share</p>
+          <h2 className="text-base font-bold text-slate-900">Material mix</h2>
+          <p className="text-xs text-slate-500">Select a material to keep its share in view</p>
 
           {report.materialBreakdown.length === 0 ? (
             <div className="py-12 text-center text-sm text-slate-500">
               No recycling events logged yet.
             </div>
           ) : (
-            <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+            <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
               <div className="relative h-44 w-44 shrink-0">
                 <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
                   <circle
@@ -363,10 +366,10 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
                         strokeDashoffset={seg.dashOffset}
                         opacity={isActive ? 1 : 0.35}
                         className="cursor-pointer transition-all duration-200"
-                        onMouseEnter={() => setActiveMaterial(seg.material)}
-                        onMouseLeave={() => setActiveMaterial(null)}
+                        onMouseEnter={() => setHoverMaterial(seg.material)}
+                        onMouseLeave={() => setHoverMaterial(null)}
                         onClick={() =>
-                          setActiveMaterial((prev) =>
+                          setPinned((prev) =>
                             prev === seg.material ? null : seg.material
                           )
                         }
@@ -395,11 +398,12 @@ export function DashboardPage({ refreshVersion, onOpenLogEvent }: DashboardPageP
                   return (
                     <button
                       key={item.material}
+                      aria-pressed={pinned === item.material}
                       type="button"
-                      onMouseEnter={() => setActiveMaterial(item.material)}
-                      onMouseLeave={() => setActiveMaterial(null)}
+                      onMouseEnter={() => setHoverMaterial(item.material)}
+                      onMouseLeave={() => setHoverMaterial(null)}
                       onClick={() =>
-                        setActiveMaterial((prev) =>
+                        setPinned((prev) =>
                           prev === item.material ? null : item.material
                         )
                       }

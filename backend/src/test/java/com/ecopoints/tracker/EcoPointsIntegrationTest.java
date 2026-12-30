@@ -4,7 +4,9 @@ import com.ecopoints.tracker.model.RewardItem;
 import com.ecopoints.tracker.repository.RewardItemRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +24,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -44,6 +47,23 @@ class EcoPointsIntegrationTest {
 
     @Autowired
     private RewardItemRepository rewardItemRepository;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Test
+    void cannotSellTheLastItemTwice() {
+        RewardItem stale = rewardItemRepository.saveAndFlush(
+                new RewardItem("Last pass", "Coffee", "Dining", BigDecimal.TEN, 1, "coffee"));
+        entityManager.clear();
+        RewardItem current = rewardItemRepository.findById(stale.getId()).orElseThrow();
+        current.decrementStock();
+        rewardItemRepository.flush();
+        entityManager.clear();
+
+        stale.decrementStock();
+        assertThrows(OptimisticLockingFailureException.class, () -> rewardItemRepository.saveAndFlush(stale));
+    }
 
     @Test
     void supportsHouseholdRegistrationValidationAndDuplicateProtection() throws Exception {

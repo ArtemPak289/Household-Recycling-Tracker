@@ -15,3 +15,94 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+.eco-layout {
+  --color-emerald-600: #137655;
+  --color-emerald-700: #11553e;
+  --color-slate-900: #122f2a;
+  --color-slate-500: #536963;
+  --color-slate-200: #dce5df;
+  background: #f4f7f3;
+}
+.eco-layout button { cursor: pointer; }
+.eco-layout :focus-visible { outline: 3px solid #ea984a; outline-offset: 3px; }
+.eco-layout h1 { font-size: clamp(24px,2.6vw,36px); letter-spacing: -.05em; line-height: 1.15; }
+.eco-rail { background:#103b33; border:0; }
+.eco-rail > div:first-child { height: 94px; border:0; }
+.eco-rail > div:first-child > div:first-child { background:#d2ee88; color:#103b33; border-radius: 50%; }
+.eco-rail .text-slate-900 { color: white; font-size: 21px; letter-spacing: -.04em; }
+.eco-rail .text-emerald-700 { color: #bed4cb; }
+.eco-rail button, .eco-rail button:hover { background:#d2ee88; color:#103b33; padding:13px; }
+.eco-rail button:hover { background:#e3ffaa; }
+.eco-rail nav { margin-top:15px; gap:6px; }
+.eco-rail a { color:#d3e4dc; padding:14px; }
+.eco-rail a:hover, .eco-rail a[aria-current] { background:#29584b; color:white; }
+.eco-rail a[aria-current] svg { color:#d2ee88; }
+.eco-rail > div:last-child, .eco-rail > div:last-child a { border-color:#285248; background:transparent; }
+.overview > div:first-child { flex-wrap:wrap; }
+.overview > div:first-child button { display:none; }
+.goal-panel {
+  border-radius:24px;
+  color:#113e35;
+  background:#dcefdc url('/neighborhood.svg') right bottom / auto 100% no-repeat;
+  overflow:hidden;
+}
+.goal-copy { padding:30px 34px; width:55%; background:linear-gradient(90deg,#dcefdc 70%,transparent); }
+.goal-copy h2 { font-size:clamp(40px,4.5vw,62px); letter-spacing:-.06em; line-height:1.24; }
+.goal-copy h2 span { font-size:.46em; font-weight:500; letter-spacing:-.04em; }
+.goal-copy .text-emerald-100 { color:#285848; }
+.goal-progress { margin-top:22px; max-width:340px; }
+.community-stats > div,.overview .bg-white.rounded-2xl { border-radius:20px; border-color:#e0e9e1; box-shadow:0 4px 16px #17341004; }
+.community-stats > div > .tabular-nums:first-of-type, .community-stats .text-2xl { letter-spacing:-.04em; }
+.overview h2.text-base { font-size:19px; letter-spacing:-.03em; }
+.trend > div > div:first-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.trend .bg-slate-100 { background:#f1f5f0; }
+.trend .from-emerald-600 { background: #308866; }
+.trend > div:last-child .from-emerald-600 { background: #a8d64b; }
+.trend .text-slate-400 { color:#59706a; }
+@media (min-width:1280px) and (max-width:1535px) {
+  .overview > .grid.lg\:grid-cols-12 > .lg\:col-span-7 { grid-column:span 6; }
+  .overview > .grid.lg\:grid-cols-12 > .lg\:col-span-5 { grid-column:span 6; }
+  .overview .mt-5.flex.lg\:flex-col { flex-direction:row; gap:10px; }
+  .overview .mt-5.flex.lg\:flex-col > .relative { width:145px; height:145px; }
+}
+@media (max-width:1199px) {
+  .goal-panel { background-size:54% auto; }
+  .goal-copy { padding:24px; }
+}
+@media (max-width:760px) {
+  .goal-panel { background-size:100% auto; padding-bottom:39%; }
+  .goal-copy { width:100%; padding:22px 22px 0; background:none; }
+  .community-stats > div { padding:14px; }
+  .community-stats > div > div:first-child > span { font-size:10px; }
+  .community-stats .text-2xl { font-size:clamp(17px,5.2vw,22px); overflow-wrap:anywhere; }
+  .overview .rounded-2xl.p-6 { min-width:0; padding:16px; }
+  .trend > div > div:first-child { font-size:clamp(8px,2.45vw,11px); white-space:normal; }
+  .overview > div:first-child a { padding-inline:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .eco-layout * { transition:none; animation:none; }
+}
+.overview button[aria-pressed] { white-space: nowrap; }
+@media (max-width: 720px) {
+  .overview thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .overview tbody, .overview table { display: block; }
+  .overview tr {
+    display: grid;
+    align-items: center;
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px 0;
+  }
+  .overview td { padding: 0; }
+  .overview td:nth-child(1) { grid-row: 3; }
+  .overview td:nth-child(2) { grid-row: 1; overflow-wrap: anywhere; }
+  .overview td:nth-child(3) { grid-row: 2; }
+  .overview td:last-child::after { content: " pts"; }
+}

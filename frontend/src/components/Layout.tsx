@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   ClipboardList,
@@ -29,6 +29,15 @@ const NAV_ITEMS = [
 export function Layout({ children, onOpenLogEvent }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [mobileOpen]);
+
   const navLinks = (
     <nav className="flex flex-col gap-1 px-3 py-4">
       {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -53,9 +62,9 @@ export function Layout({ children, onOpenLogEvent }: LayoutProps) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="eco-layout min-h-screen">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+      <aside className="eco-rail fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-slate-100 px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
             <Recycle className="h-5 w-5" />
