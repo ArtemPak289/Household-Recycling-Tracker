@@ -159,3 +159,7 @@ make test && make build
 ├── Makefile                   # Common dev, test, build & Docker targets
 └── README.md
 ```
+
+## Community dashboard
+
+The material chart supports keyboard selection and keeps the chosen material visible after the pointer leaves. The V2 Flyway migration adds optimistic locking to household balances and reward stock. Conflicting changes return HTTP 409 so the client can reload current balances. To use a different backend in development, set `API_TARGET` before running the frontend.
